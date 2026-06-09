@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { CurrencyCode, Theme, FinancialGoal } from '../types';
+import type { Theme, FinancialGoal } from '../types';
 import { getGoals, saveGoal, deleteGoal, getPreferences, setPreferences } from '../utils/storage';
 
 export function useGoals() {
@@ -27,20 +27,6 @@ export function useGoals() {
   return { goals, addGoal, removeGoal, updateGoal };
 }
 
-export function useCurrency() {
-  const [currency, setCurrencyState] = useState<CurrencyCode>('USD');
-
-  useEffect(() => {
-    setCurrencyState(getPreferences().currency);
-  }, []);
-
-  const setCurrency = useCallback((code: CurrencyCode) => {
-    setPreferences({ currency: code });
-    setCurrencyState(code);
-  }, []);
-
-  return { currency, setCurrency };
-}
 
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>('light');

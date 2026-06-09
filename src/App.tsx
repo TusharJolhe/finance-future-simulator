@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Header, Sidebar } from './components/Navigation';
 import { Dashboard, SIPSimulator, LoanSimulator, InflationSimulator, RetirementPlanner, GoalPlanner, Settings } from './pages';
-import { useTheme } from './hooks';
+import { useTheme, CurrencyProvider } from './hooks';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('dashboard');
@@ -38,6 +38,7 @@ function App() {
   };
 
   return (
+    <CurrencyProvider>
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
       <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <div className="flex">
@@ -47,6 +48,7 @@ function App() {
         </main>
       </div>
     </div>
+    </CurrencyProvider>
   );
 }
 
