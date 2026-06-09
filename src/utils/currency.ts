@@ -17,19 +17,18 @@ export function formatCurrency(
 ): string {
   const { compact = false, showCode = false } = options;
   const currency = currencies[currencyCode];
-  const convertedAmount = amount * currency.rate;
 
   let formatted: string;
 
-  if (compact && Math.abs(convertedAmount) >= 1000000) {
-    formatted = (convertedAmount / 1000000).toFixed(1) + 'M';
-  } else if (compact && Math.abs(convertedAmount) >= 1000) {
-    formatted = (convertedAmount / 1000).toFixed(1) + 'K';
+  if (compact && Math.abs(amount) >= 1000000) {
+    formatted = (amount / 1000000).toFixed(1) + 'M';
+  } else if (compact && Math.abs(amount) >= 1000) {
+    formatted = (amount / 1000).toFixed(1) + 'K';
   } else {
     formatted = new Intl.NumberFormat('en-US', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
-    }).format(Math.round(convertedAmount));
+    }).format(Math.round(amount));
   }
 
   return showCode ? `${currency.symbol}${formatted} ${currency.code}` : `${currency.symbol}${formatted}`;
