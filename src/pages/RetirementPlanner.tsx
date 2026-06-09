@@ -3,7 +3,7 @@ import { PiggyBank, TrendingUp, AlertCircle, RotateCcw, Calendar, Target } from 
 import { Card, CardHeader, CardTitle, CardContent, Button, Slider, Input } from '../components/ui';
 import { GrowthChart } from '../components/charts';
 import { useCurrency } from '../hooks';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import { calculateRetirement } from '../utils/calculations';
 
 export function RetirementPlanner() {
@@ -43,10 +43,10 @@ export function RetirementPlanner() {
             <CardTitle>Retirement Parameters</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <Slider label="Current Age" value={currentAge} onChange={setCurrentAge} min={18} max={65} step={1} unit=" years" />
-            <Slider label="Retirement Age" value={retirementAge} onChange={setRetirementAge} min={45} max={75} step={1} unit=" years" />
-            <Slider label="Monthly Savings" value={monthlySavings} onChange={setMonthlySavings} min={50} max={50000} step={50} formatValue={(v) => formatCurrency(v, currency)} />
-            <Slider label="Expected Annual Return" value={expectedReturn} onChange={setExpectedReturn} min={4} max={18} step={0.5} unit="%" />
+            <Slider label="Current Age" value={currentAge} onChange={setCurrentAge} min={18} max={65} step={1} unit=" years" inputSuffix="yrs" />
+            <Slider label="Retirement Age" value={retirementAge} onChange={setRetirementAge} min={45} max={75} step={1} unit=" years" inputSuffix="yrs" />
+            <Slider label="Monthly Savings" value={monthlySavings} onChange={setMonthlySavings} min={50} max={50000} step={50} formatValue={(v) => formatCurrency(v, currency)} inputPrefix={getCurrencySymbol(currency)} />
+            <Slider label="Expected Annual Return" value={expectedReturn} onChange={setExpectedReturn} min={4} max={18} step={0.5} unit="%" inputSuffix="%" decimals={1} />
             <Input label="Current Corpus (Optional)" type="number" value={currentCorpus || ''} onChange={(e) => setCurrentCorpus(Number(e.target.value) || 0)} placeholder="Enter current savings" />
             <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
               <div className="flex items-center gap-2 mb-2"><Calendar className="w-4 h-4 text-gray-500" /><span className="text-sm text-gray-600 dark:text-gray-400">Time to Retirement</span></div>

@@ -3,7 +3,7 @@ import { CreditCard, BarChart3, RotateCcw, Calculator } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, Button, Slider } from '../components/ui';
 import { AmortizationChart, DonutChart } from '../components/charts';
 import { useCurrency } from '../hooks';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import { calculateEMI } from '../utils/calculations';
 
 export function LoanSimulator() {
@@ -43,9 +43,9 @@ export function LoanSimulator() {
             <CardTitle>Loan Parameters</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <Slider label="Loan Amount" value={principal} onChange={setPrincipal} min={10000} max={100000000} step={10000} formatValue={(v) => formatCurrency(v, currency)} />
-            <Slider label="Interest Rate (Annual)" value={interestRate} onChange={setInterestRate} min={1} max={25} step={0.25} unit="%" />
-            <Slider label="Loan Tenure" value={tenure} onChange={setTenure} min={6} max={360} step={6} unit=" months" />
+            <Slider label="Loan Amount" value={principal} onChange={setPrincipal} min={10000} max={100000000} step={10000} formatValue={(v) => formatCurrency(v, currency)} inputPrefix={getCurrencySymbol(currency)} />
+            <Slider label="Interest Rate (Annual)" value={interestRate} onChange={setInterestRate} min={1} max={25} step={0.25} unit="%" inputSuffix="%" decimals={2} />
+            <Slider label="Loan Tenure" value={tenure} onChange={setTenure} min={6} max={360} step={6} unit=" months" inputSuffix="mo" />
             <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">Tenure</span>

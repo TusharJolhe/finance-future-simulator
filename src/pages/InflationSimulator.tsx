@@ -3,7 +3,7 @@ import { Percent, TrendingDown, AlertTriangle, RotateCcw, ShoppingCart } from 'l
 import { Card, CardHeader, CardTitle, CardContent, Button, Slider } from '../components/ui';
 import { InflationChart } from '../components/charts';
 import { useCurrency } from '../hooks';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import { calculateInflation } from '../utils/calculations';
 
 export function InflationSimulator() {
@@ -54,9 +54,9 @@ export function InflationSimulator() {
             <CardTitle>Inflation Parameters</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <Slider label="Current Amount" value={currentAmount} onChange={setCurrentAmount} min={1000} max={100000000} step={1000} formatValue={(v) => formatCurrency(v, currency)} />
-            <Slider label="Expected Inflation Rate" value={inflationRate} onChange={setInflationRate} min={1} max={15} step={0.5} unit="%" />
-            <Slider label="Time Period" value={years} onChange={setYears} min={1} max={50} step={1} unit=" years" />
+            <Slider label="Current Amount" value={currentAmount} onChange={setCurrentAmount} min={1000} max={100000000} step={1000} formatValue={(v) => formatCurrency(v, currency)} inputPrefix={getCurrencySymbol(currency)} />
+            <Slider label="Expected Inflation Rate" value={inflationRate} onChange={setInflationRate} min={1} max={15} step={0.5} unit="%" inputSuffix="%" decimals={1} />
+            <Slider label="Time Period" value={years} onChange={setYears} min={1} max={50} step={1} unit=" years" inputSuffix="yrs" />
             <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
               <h4 className="font-medium text-gray-900 dark:text-white mb-3">Historical Inflation Rates</h4>
               <div className="space-y-2 text-sm">

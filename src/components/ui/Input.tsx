@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { InputHTMLAttributes, SelectHTMLAttributes, ReactNode } from 'react';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -102,28 +103,104 @@ interface SliderProps {
   step?: number;
   formatValue?: (value: number) => string;
   unit?: string;
+  inputPrefix?: string;
+  inputSuffix?: string;
+  decimals?: number;
 }
 
-export function Slider({ label, value, onChange, min, max, step = 1, formatValue, unit = '' }: SliderProps) {
-  const displayValue = formatValue ? formatValue(value) : value.toLocaleString();
+export function Slider({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  formatValue,
+  unit = '',
+  inputPrefix,
+  inputSuffix,
+  decimals = 0,
+}: SliderProps) {
+  const [inputVal, setInputVal] = useState(String(value));
+  const [focused, setFocused] = useState(false);
+
+  // Keep input in sync when slider moves (but not while user is typing)
+  if (!focused && inputVal !== String(value)) {
+    setInputVal(String(value));
+  }
+
+  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+
+  const handleInputChange = (raw: string) => {
+    setInputVal(raw);
+    const parsed = parseFloat(raw);
+    if (!isNaN(parsed) && parsed >= 0) {
+      onChange(clamp(parsed));
+    }
+  };
+
+  const handleBlur = () => {
+    setFocused(false);
+    const parsed = parseFloat(inputVal);
+    const safe = isNaN(parsed) || parsed < 0 ? min : clamp(parsed);
+    onChange(safe);
+    setInputVal(String(decimals > 0 ? safe : Math.round(safe)));
+  };
 
   return (
     <div className="w-full">
       {label && (
-        <div className="flex justify-between items-center mb-1.5">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
-          <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
-            {displayValue}{unit}
-          </span>
-        </div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          {label}
+        </label>
       )}
+
+      {/* Number input row */}
+      <div className="flex items-center gap-2 mb-3">
+        <div className="relative flex-1">
+          {inputPrefix && (
+            <span className="absolute inset-y-0 left-3 flex items-center text-sm text-gray-500 dark:text-gray-400 pointer-events-none select-none">
+              {inputPrefix}
+            </span>
+          )}
+          <input
+            type="number"
+            value={inputVal}
+            min={min}
+            max={max}
+            step={step}
+            onFocus={() => setFocused(true)}
+            onBlur={handleBlur}
+            onChange={(e) => handleInputChange(e.target.value)}
+            className={`
+              block w-full rounded-lg border border-gray-300 dark:border-gray-600
+              bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+              py-2 text-sm font-semibold
+              focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+              ${inputPrefix ? 'pl-7' : 'pl-3'}
+              ${inputSuffix ? 'pr-10' : 'pr-3'}
+            `}
+          />
+          {inputSuffix && (
+            <span className="absolute inset-y-0 right-3 flex items-center text-sm text-gray-500 dark:text-gray-400 pointer-events-none select-none">
+              {inputSuffix}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Slider */}
       <input
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => {
+          const n = parseFloat(e.target.value);
+          onChange(n);
+          setInputVal(String(decimals > 0 ? n : Math.round(n)));
+        }}
         className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer
           [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4
           [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-blue-600
@@ -132,8 +209,8 @@ export function Slider({ label, value, onChange, min, max, step = 1, formatValue
           [&::-moz-range-thumb]:bg-blue-600 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:border-none"
       />
       <div className="flex justify-between mt-1 text-xs text-gray-500 dark:text-gray-400">
-        <span>{formatValue ? formatValue(min) : min}{unit}</span>
-        <span>{formatValue ? formatValue(max) : max}{unit}</span>
+        <span>{formatValue ? formatValue(min) : `${min}${unit}`}</span>
+        <span>{formatValue ? formatValue(max) : `${max}${unit}`}</span>
       </div>
     </div>
   );

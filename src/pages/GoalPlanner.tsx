@@ -3,7 +3,7 @@ import { Target, Plus, Trash2, Edit2, Home, Car, GraduationCap, Plane, Shield, S
 import type { ReactNode } from 'react';
 import { Card, CardContent, Button, Slider, Modal, Input, Select } from '../components/ui';
 import { useCurrency, useGoals } from '../hooks';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import { calculateGoalPlan } from '../utils/calculations';
 import type { FinancialGoal, GoalType, CurrencyCode } from '../types';
 
@@ -175,10 +175,10 @@ function GoalModal({ isOpen, onClose, goal, currency, onSave }: { isOpen: boolea
       <div className="space-y-4">
         <Input label="Goal Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Dream House by 2030" />
         <Select label="Goal Type" value={type} onChange={(e) => setType(e.target.value as GoalType)} options={[{ value: 'house', label: 'House' }, { value: 'car', label: 'Car' }, { value: 'education', label: 'Education' }, { value: 'vacation', label: 'Vacation' }, { value: 'emergency_fund', label: 'Emergency Fund' }, { value: 'custom', label: 'Custom' }]} />
-        <Slider label="Target Amount" value={targetAmount} onChange={setTargetAmount} min={1000} max={100000000} step={1000} formatValue={(v) => formatCurrency(v, currency)} />
-        <Slider label="Current Savings" value={currentAmount} onChange={setCurrentAmount} min={0} max={targetAmount} step={1000} formatValue={(v) => formatCurrency(v, currency)} />
+        <Slider label="Target Amount" value={targetAmount} onChange={setTargetAmount} min={1000} max={100000000} step={1000} formatValue={(v) => formatCurrency(v, currency)} inputPrefix={getCurrencySymbol(currency)} />
+        <Slider label="Current Savings" value={currentAmount} onChange={setCurrentAmount} min={0} max={targetAmount} step={1000} formatValue={(v) => formatCurrency(v, currency)} inputPrefix={getCurrencySymbol(currency)} />
         <Input label="Target Date" type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
-        <Slider label="Expected Return Rate" value={expectedReturn} onChange={setExpectedReturn} min={4} max={18} step={0.5} unit="%" />
+        <Slider label="Expected Return Rate" value={expectedReturn} onChange={setExpectedReturn} min={4} max={18} step={0.5} unit="%" inputSuffix="%" decimals={1} />
         <div className="flex gap-3 justify-end pt-4">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button variant="primary" onClick={handleSave} disabled={!name || !targetDate}>{goal ? 'Save Changes' : 'Create Goal'}</Button>

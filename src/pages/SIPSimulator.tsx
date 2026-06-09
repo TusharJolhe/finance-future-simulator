@@ -3,7 +3,7 @@ import { TrendingUp, Table, BarChart3, RotateCcw } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, Button, Slider } from '../components/ui';
 import { GrowthChart } from '../components/charts';
 import { useCurrency } from '../hooks';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import { calculateSIP } from '../utils/calculations';
 
 export function SIPSimulator() {
@@ -45,9 +45,9 @@ export function SIPSimulator() {
             <CardTitle>Investment Parameters</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <Slider label="Monthly Investment" value={monthlyInvestment} onChange={setMonthlyInvestment} min={100} max={100000} step={100} formatValue={(v) => formatCurrency(v, currency)} />
-            <Slider label="Expected Annual Return" value={expectedReturn} onChange={setExpectedReturn} min={1} max={30} step={0.5} unit="%" />
-            <Slider label="Investment Duration" value={duration} onChange={setDuration} min={1} max={40} step={1} unit=" years" />
+            <Slider label="Monthly Investment" value={monthlyInvestment} onChange={setMonthlyInvestment} min={100} max={100000} step={100} formatValue={(v) => formatCurrency(v, currency)} inputPrefix={getCurrencySymbol(currency)} />
+            <Slider label="Expected Annual Return" value={expectedReturn} onChange={setExpectedReturn} min={1} max={30} step={0.5} unit="%" inputSuffix="%" decimals={1} />
+            <Slider label="Investment Duration" value={duration} onChange={setDuration} min={1} max={40} step={1} unit=" years" inputSuffix="yrs" />
           </CardContent>
         </Card>
 
